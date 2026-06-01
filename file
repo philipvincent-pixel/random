@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icebreaker Randomizer</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary-color: #38bdf8;
+            --primary-hover: #7dd3fc;
+            --accent-color: #f43f5e;
+            --accent-hover: #fb7185;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .widget-container {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--primary-color);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .counter {
+            font-size: 1rem;
+            font-weight: 600;
+            background-color: var(--border-color);
+            padding: 6px 16px;
+            border-radius: 9999px;
+            color: var(--text-muted);
+        }
+
+        .phrase-display-box {
+            min-height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #1e293b, #111827);
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .phrase-text {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text-main);
+            word-wrap: break-word;
+            max-width: 100%;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .phrase-text.placeholder {
+            color: var(--text-muted);
+            font-size: 1.75rem;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .phrase-text.finished {
+            color: var(--accent-color);
+            font-size: 1.75rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #0f172a;
+            font-size: 1.5rem;
+            padding: 18px 36px;
+            box-shadow: 0 4px 14px 0 rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            font-size: 1rem;
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            align-self: center;
+        }
+
+        .btn-secondary:hover {
+            color: var(--text-main);
+            background-color: var(--border-color);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Screen-share optimization */
+        @media (max-width: 640px) {
+            .phrase-text {
+                font-size: 1.75rem;
+            }
+            .btn-primary {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="widget-container">
+        <div class="header">
+            <h1 class="title">Icebreaker</h1>
+            <div id="counter" class="counter">25 / 25 remaining</div>
+        </div>
+
+        <div class="phrase-display-box">
+            <div id="phraseDisplay" class="phrase-text placeholder">Ready to start? Click below to draw a phrase!</div>
+        </div>
+
+        <div class="controls">
+            <button id="drawBtn" class="btn btn-primary">Draw Next Phrase</button>
+            <button id="resetBtn" class="btn btn-secondary">Reset & Reshuffle</button>
+        </div>
+    </div>
+
+    <script>
+        const initialPhrases = [
+            "My go-to song for getting motivated is...",
+            "One unexpected skill I've picked up recently is...",
+            "If I could invent one app, it would be for...",
+            "A small win I had this week was...",
+            "My favorite way to de-stress after a busy day is...",
+            "One piece of advice I'd give to someone starting an internship is...",
+            "The last book/podcast/show that really made me think was...",
+            "If I could trade places with any animal for a day, I'd be a...",
+            "Something I'm looking forward to this summer is...",
+            "One thing I've learned about teamwork recently is...",
+            "My secret talent that no one knows about is...",
+            "If I could have dinner with any historical figure, it would be...",
+            "A small act of kindness I witnessed or performed recently was...",
+            "One food I could eat every day and never get tired of is...",
+            "What's one thing you're surprisingly good at?",
+            "If my life had a theme song, what would it be right now?",
+            "A moment when I felt truly accomplished was...",
+            "One valuable lesson I learned outside of a classroom is...",
+            "My favorite way to learn something new is...",
+            "If I were a piece of office furniture, I'd be a... (and why?)",
+            "What's a professional goal you're excited about right now?",
+            "One thing that always makes me laugh is...",
+            "If I had an extra hour in the day, I'd spend it...",
+            "A habit I'm trying to develop is...",
+            "What's something that instantly boosts your mood?"
+        ];
+
+        let pool = [...initialPhrases];
+
+        const phraseDisplay = document.getElementById('phraseDisplay');
+        const counter = document.getElementById('counter');
+        const drawBtn = document.getElementById('drawBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function updateCounter() {
+            counter.textContent = `${pool.length} / ${initialPhrases.length} phrases remaining`;
+        }
+
+        function drawPhrase() {
+            if (pool.length === 0) return;
+
+            // Pick a random index
+            const randomIndex = Math.floor(Math.random() * pool.length);
+            // Splice it out of the array
+            const selectedPhrase = pool.splice(randomIndex, 1)[0];
+
+            // Update DOM with animation trigger
+            phraseDisplay.classList.remove('placeholder', 'finished');
+            phraseDisplay.textContent = selectedPhrase;
+            
+            // Force reflow to restart CSS animation
+            phraseDisplay.style.animation = 'none';
+            phraseDisplay.offsetHeight; 
+            phraseDisplay.style.animation = null;
+
+            updateCounter();
+
+            // Check if pool is now empty
+            if (pool.length === 0) {
+                drawBtn.disabled = true;
+                setTimeout(() => {
+                    phraseDisplay.innerHTML = `${selectedPhrase}<br><br><span class="finished" style="font-size: 1.5rem; display:block; font-weight:500;">All done! Click Reset to shuffle again.</span>`;
+                }, 200);
+            }
+        }
+
+        function resetDeck() {
+            pool = [...initialPhrases];
+            phraseDisplay.classList.add('placeholder');
+            phraseDisplay.classList.remove('finished');
+            phraseDisplay.textContent = "Ready to start? Click below to draw a phrase!";
+            drawBtn.disabled = false;
+            updateCounter();
+        }
+
+        drawBtn.addEventListener('click', drawPhrase);
+        resetBtn.addEventListener('click', resetDeck);
+
+        // Initial setup
+        updateCounter();
+    </script>
+</body>
+</html>
